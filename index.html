@@ -1,1140 +1,183 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - India Club</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        body {
-            background: #f1f5f9;
-            padding: 20px;
-        }
+<title>GET KEY</title>
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
+<style>
 
-        .header {
-            background: white;
-            border-radius: 20px;
-            padding: 20px 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
 
-        .header h1 {
-            font-size: 24px;
-            color: #1e293b;
-        }
+body{
+    background:#000;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
 
-        .refresh-btn {
-            padding: 10px 24px;
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 30px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-        }
+.container{
+    width:100%;
+    max-width:420px;
+    background:#111;
+    border-radius:22px;
+    padding:35px 25px;
+    border:1px solid #222;
+    box-shadow:0 0 25px rgba(0,255,120,0.15);
+    text-align:center;
+}
 
-        .refresh-btn:hover {
-            background: #5a67d8;
-        }
+.title{
+    font-size:34px;
+    font-weight:900;
+    color:#00ff99;
+    margin-bottom:30px;
+    letter-spacing:2px;
+}
 
-        .tabs {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
+.key-box{
+    width:100%;
+    background:#1a1a1a;
+    border:1px solid #333;
+    border-radius:14px;
+    padding:18px;
+    font-size:22px;
+    font-weight:bold;
+    color:#00ff99;
+    margin-bottom:20px;
+    word-break:break-word;
+}
 
-        .tab {
-            padding: 14px 28px;
-            background: white;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid #e2e8f0;
-            transition: all 0.2s;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
+.copy-btn{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:14px;
+    background:#00ff99;
+    color:black;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
 
-        .tab.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-color: transparent;
-        }
+.copy-btn:hover{
+    transform:scale(1.03);
+}
 
-        .panel {
-            display: none;
-            background: white;
-            border-radius: 24px;
-            padding: 24px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
+.status{
+    margin-top:18px;
+    color:#00ff99;
+    font-size:15px;
+}
 
-        .panel.active {
-            display: block;
-        }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-        }
-
-        .panel-header h2 {
-            font-size: 20px;
-            color: #1e293b;
-        }
-
-        .stats-badge {
-            background: #667eea;
-            color: white;
-            padding: 6px 16px;
-            border-radius: 30px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            text-align: left;
-            padding: 16px 12px;
-            background: #f8fafc;
-            color: #475569;
-            font-weight: 600;
-            font-size: 14px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-
-        td {
-            padding: 16px 12px;
-            border-bottom: 1px solid #e2e8f0;
-            color: #334155;
-            font-size: 14px;
-        }
-
-        tr:hover td {
-            background: #f8fafc;
-        }
-
-        .badge {
-            padding: 6px 12px;
-            border-radius: 30px;
-            font-size: 12px;
-            font-weight: 600;
-            display: inline-block;
-        }
-
-        .badge.pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .badge.approved {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .badge.rejected {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 500;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-            margin: 0 4px;
-        }
-
-        .btn-success {
-            background: #51cf66;
-            color: white;
-        }
-
-        .btn-success:hover {
-            background: #40b754;
-        }
-
-        .btn-danger {
-            background: #ff6b6b;
-            color: white;
-        }
-
-        .btn-danger:hover {
-            background: #ff5252;
-        }
-
-        .btn-primary {
-            background: #667eea;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #5a67d8;
-        }
-
-        .btn-warning {
-            background: #fcc419;
-            color: #333;
-        }
-
-        .balance-display {
-            font-weight: 600;
-            color: #667eea;
-        }
-
-        .edit-balance-btn {
-            background: none;
-            border: none;
-            color: #667eea;
-            cursor: pointer;
-            font-size: 16px;
-            margin-left: 8px;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: #64748b;
-        }
-
-        .loading-spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid #e2e8f0;
-            border-top-color: #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 16px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 30px;
-            font-size: 14px;
-            z-index: 9999;
-            display: none;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 24px;
-            padding: 32px;
-            width: 90%;
-            max-width: 400px;
-            animation: slideUp 0.3s;
-        }
-
-        @keyframes slideUp {
-            from {
-                transform: translateY(50px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .modal-header h3 {
-            font-size: 20px;
-            color: #1e293b;
-        }
-
-        .modal-close {
-            cursor: pointer;
-            color: #94a3b8;
-            font-size: 24px;
-        }
-
-        .input-group {
-            margin-bottom: 20px;
-        }
-
-        .input-label {
-            display: block;
-            font-size: 14px;
-            font-weight: 500;
-            color: #334155;
-            margin-bottom: 6px;
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 14px 16px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 15px;
-            transition: all 0.3s;
-        }
-
-        .input-field:focus {
-            border-color: #667eea;
-            outline: none;
-        }
-
-        .input-field:disabled {
-            background: #f1f5f9;
-            color: #64748b;
-        }
-
-        .modal-footer {
-            display: flex;
-            gap: 12px;
-            justify-content: flex-end;
-            margin-top: 24px;
-        }
-    </style>
+</style>
 </head>
+
 <body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <h1>🇮🇳 India Club Admin Panel</h1>
-            <button class="refresh-btn" id="refreshBtn">⟳ Refresh Data</button>
-        </div>
 
-        <!-- Tabs -->
-        <div class="tabs">
-            <div class="tab active" data-tab="deposits">💰 Deposit Requests</div>
-            <div class="tab" data-tab="withdrawals">💸 Withdrawal Requests</div>
-            <div class="tab" data-tab="users">👥 All Users</div>
-        </div>
+<div class="container">
 
-        <!-- Deposits Panel - UPDATED: Removed Screenshot Column -->
-        <div class="panel active" id="depositsPanel">
-            <div class="panel-header">
-                <h2>Pending Deposit Verification</h2>
-                <span class="stats-badge" id="depositCount">0 pending</span>
-            </div>
-            <div class="table-responsive">
-                <table id="depositsTable">
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>Email</th>
-                            <th>Amount (₹)</th>
-                            <th>UTR</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="depositsBody">
-                        <tr>
-                            <td colspan="7" class="loading">
-                                <div class="loading-spinner"></div>
-                                Loading deposits...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Withdrawals Panel -->
-        <div class="panel" id="withdrawalsPanel">
-            <div class="panel-header">
-                <h2>Withdrawal Requests</h2>
-                <span class="stats-badge" id="withdrawalCount">0 pending</span>
-            </div>
-            <div class="table-responsive">
-                <table id="withdrawalsTable">
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>Email</th>
-                            <th>UPI ID</th>
-                            <th>Amount</th>
-                            <th>Current Balance</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="withdrawalsBody">
-                        <tr>
-                            <td colspan="8" class="loading">
-                                <div class="loading-spinner"></div>
-                                Loading withdrawals...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Users Panel -->
-        <div class="panel" id="usersPanel">
-            <div class="panel-header">
-                <h2>All Registered Users</h2>
-                <span class="stats-badge" id="userCount">0 users</span>
-            </div>
-            <div class="table-responsive">
-                <table id="usersTable">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Password</th>
-                            <th>Balance</th>
-                            <th>Joined</th>
-                            <th>Last Login</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="usersBody">
-                        <tr>
-                            <td colspan="7" class="loading">
-                                <div class="loading-spinner"></div>
-                                Loading users...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div class="title">
+        GET KEY
     </div>
 
-    <!-- Deposit Modal (For Deposit Approval) - UPDATED: Shows amount from user -->
-    <div class="modal" id="depositBalanceModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Deposit Approval</h3>
-                <span class="modal-close" id="closeDepositModal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <p id="depositUserName" style="margin-bottom: 16px; color: #64748b;"></p>
-                
-                <!-- Show user requested amount -->
-                <div class="input-group">
-                    <label class="input-label">User Requested Amount</label>
-                    <input type="number" class="input-field" id="depositRequestedAmount" readonly disabled style="background: #e8f0fe; color: #1e293b; font-weight: 600;">
-                </div>
-                
-                <div class="input-group">
-                    <label class="input-label">Current Balance</label>
-                    <input type="number" class="input-field" id="depositCurrentBalance" readonly disabled>
-                </div>
-                
-                <div class="input-group">
-                    <label class="input-label">Deposit Amount (from user)</label>
-                    <input type="number" class="input-field" id="depositAmountInput" placeholder="Amount will auto-fill" readonly disabled style="background: #f1f5f9;">
-                </div>
-                
-                <div class="input-group">
-                    <label class="input-label">New Balance (Auto-calculated)</label>
-                    <input type="number" class="input-field" id="depositNewBalance" readonly disabled style="background: #f1f5f9; font-weight: 700; color: #51cf66;">
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-success" id="confirmDepositBtn">✓ Approve & Add Balance</button>
-                <button class="btn btn-danger" id="rejectDepositBtn">✗ Reject</button>
-                <button class="btn" id="cancelDepositBtn">Cancel</button>
-            </div>
-        </div>
+    <!-- KEY SHOW -->
+
+    <div class="key-box" id="showKey">
+        Loading...
     </div>
 
-    <!-- Withdrawal Modal (No Balance Change) -->
-    <div class="modal" id="withdrawalBalanceModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Withdrawal Approval</h3>
-                <span class="modal-close" id="closeWithdrawalModal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <p id="withdrawalUserName" style="margin-bottom: 16px; color: #64748b;"></p>
-                <div class="input-group">
-                    <label class="input-label">Current Balance (After Deduction)</label>
-                    <input type="number" class="input-field" id="withdrawalCurrentBalance" readonly disabled>
-                </div>
-                <div class="input-group">
-                    <label class="input-label">Withdrawal Amount (Already Deducted)</label>
-                    <input type="number" class="input-field" id="withdrawalAmountDisplay" readonly disabled>
-                </div>
-                <p style="font-size: 12px; color: #28a745; margin-top: 8px;">✓ Amount already deducted when user requested. Approve to complete.</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-success" id="confirmWithdrawalBtn">✓ Approve Withdrawal</button>
-                <button class="btn btn-danger" id="rejectWithdrawalBtn">✗ Reject & Refund</button>
-                <button class="btn" id="cancelWithdrawalBtn">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Balance Edit Modal (For Direct Edit) -->
-    <div class="modal" id="balanceModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Edit Balance</h3>
-                <span class="modal-close" id="closeBalanceModal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <p id="balanceUserName" style="margin-bottom: 16px; color: #64748b;"></p>
-                <div class="input-group">
-                    <label class="input-label">Current Balance</label>
-                    <input type="number" class="input-field" id="currentBalanceDisplay" readonly disabled>
-                </div>
-                <div class="input-group">
-                    <label class="input-label">New Balance (₹)</label>
-                    <input type="number" class="input-field" id="newBalanceInput" placeholder="Enter new balance">
-                </div>
-                <div style="display: flex; gap: 8px; margin-top: 8px;">
-                    <button class="btn btn-success" id="addAmountBtn">+ Add</button>
-                    <button class="btn btn-danger" id="deductAmountBtn">- Deduct</button>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" id="updateBalanceBtn">Update Balance</button>
-                <button class="btn" id="cancelBalanceBtn">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast -->
-    <div class="toast" id="toast"></div>
-
-    <script>
-        // Firebase Config - Same as website
-        const firebaseConfig = {
-            apiKey: "AIzaSyDtO6VOBwtI-o7x5Bhim846LdnA0ztVSAs",
-            authDomain: "india-club-846a8.firebaseapp.com",
-            projectId: "india-club-846a8",
-            storageBucket: "india-club-846a8.appspot.com",
-            messagingSenderId: "588544816611",
-            appId: "1:588544816611:web:f90b901fbb36498e7f1cd6"
-        };
-
-        // Initialize Firebase (only Firestore)
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-
-        // DOM Elements
-        const refreshBtn = document.getElementById('refreshBtn');
-        const tabs = document.querySelectorAll('.tab');
-        const panels = document.querySelectorAll('.panel');
-        const toast = document.getElementById('toast');
-
-        // Balance Modal Elements
-        const balanceModal = document.getElementById('balanceModal');
-        const closeBalanceModal = document.getElementById('closeBalanceModal');
-        const cancelBalanceBtn = document.getElementById('cancelBalanceBtn');
-        const updateBalanceBtn = document.getElementById('updateBalanceBtn');
-        const newBalanceInput = document.getElementById('newBalanceInput');
-        const currentBalanceDisplay = document.getElementById('currentBalanceDisplay');
-        const balanceUserName = document.getElementById('balanceUserName');
-        const addAmountBtn = document.getElementById('addAmountBtn');
-        const deductAmountBtn = document.getElementById('deductAmountBtn');
-
-        // Deposit Modal Elements - UPDATED
-        const depositModal = document.getElementById('depositBalanceModal');
-        const closeDepositModal = document.getElementById('closeDepositModal');
-        const cancelDepositBtn = document.getElementById('cancelDepositBtn');
-        const rejectDepositBtn = document.getElementById('rejectDepositBtn');
-        const confirmDepositBtn = document.getElementById('confirmDepositBtn');
-        const depositUserName = document.getElementById('depositUserName');
-        const depositRequestedAmount = document.getElementById('depositRequestedAmount');
-        const depositCurrentBalance = document.getElementById('depositCurrentBalance');
-        const depositAmountInput = document.getElementById('depositAmountInput');
-        const depositNewBalance = document.getElementById('depositNewBalance');
-
-        // Withdrawal Modal Elements
-        const withdrawalModal = document.getElementById('withdrawalBalanceModal');
-        const closeWithdrawalModal = document.getElementById('closeWithdrawalModal');
-        const cancelWithdrawalBtn = document.getElementById('cancelWithdrawalBtn');
-        const rejectWithdrawalBtn = document.getElementById('rejectWithdrawalBtn');
-        const confirmWithdrawalBtn = document.getElementById('confirmWithdrawalBtn');
-        const withdrawalUserName = document.getElementById('withdrawalUserName');
-        const withdrawalCurrentBalance = document.getElementById('withdrawalCurrentBalance');
-        const withdrawalAmountDisplay = document.getElementById('withdrawalAmountDisplay');
-
-        // State
-        let currentEditingUser = null;
-        let currentDepositId = null;
-        let currentDepositUserId = null;
-        let currentDepositAmount = 0;
-        let currentWithdrawalId = null;
-        let currentWithdrawalUserId = null;
-        let currentWithdrawalAmount = 0;
-
-        // Toast function
-        function showToast(message, isError = false) {
-            toast.textContent = message;
-            toast.style.display = 'block';
-            toast.style.background = isError ? '#ff6b6b' : '#1e293b';
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3000);
-        }
-
-        // Tab switching
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                
-                const tabName = tab.dataset.tab;
-                panels.forEach(panel => panel.classList.remove('active'));
-                
-                if (tabName === 'deposits') {
-                    document.getElementById('depositsPanel').classList.add('active');
-                    loadDeposits();
-                } else if (tabName === 'withdrawals') {
-                    document.getElementById('withdrawalsPanel').classList.add('active');
-                    loadWithdrawals();
-                } else if (tabName === 'users') {
-                    document.getElementById('usersPanel').classList.add('active');
-                    loadUsers();
-                }
-            });
-        });
-
-        // Refresh button
-        refreshBtn.addEventListener('click', () => {
-            const activeTab = document.querySelector('.tab.active').dataset.tab;
-            if (activeTab === 'deposits') loadDeposits();
-            else if (activeTab === 'withdrawals') loadWithdrawals();
-            else if (activeTab === 'users') loadUsers();
-            showToast('Data refreshed');
-        });
-
-        // Load all data on page load
-        window.addEventListener('load', () => {
-            loadDeposits();
-            loadWithdrawals();
-            loadUsers();
-        });
-
-        // Load Deposits - UPDATED: Removed screenshot column, added amount column
-        async function loadDeposits() {
-            const tbody = document.getElementById('depositsBody');
-            
-            try {
-                const snapshot = await db.collection('deposits')
-                    .orderBy('createdAt', 'desc')
-                    .get();
-
-                if (snapshot.empty) {
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No deposit requests found</td></tr>';
-                    document.getElementById('depositCount').textContent = '0 pending';
-                    return;
-                }
-
-                let html = '';
-                let pendingCount = 0;
-
-                for (const doc of snapshot.docs) {
-                    const data = doc.data();
-                    const userId = data.userId;
-                    
-                    // Get user details
-                    let userEmail = 'Unknown';
-                    let userName = 'Unknown';
-                    let userBalance = 0;
-                    
-                    try {
-                        const userDoc = await db.collection('users').doc(userId).get();
-                        if (userDoc.exists) {
-                            userEmail = userDoc.data().email || 'No email';
-                            userName = userDoc.data().name || 'No name';
-                            userBalance = userDoc.data().balance || 0;
-                        }
-                    } catch (err) {
-                        console.error('Error fetching user:', err);
-                    }
-
-                    if (data.status === 'pending') pendingCount++;
-
-                    const date = data.createdAt?.toDate?.() || new Date();
-                    const formattedDate = date.toLocaleString();
-
-                    // Get amount from data - this comes from user panel
-                    const amount = data.amount || 0;
-
-                    html += `
-                        <tr>
-                            <td>${userName}</td>
-                            <td>${userEmail}</td>
-                            <td><strong style="color: #51cf66;">₹${amount.toFixed(2)}</strong></td>
-                            <td style="font-family: monospace;">${data.utr || 'N/A'}</td>
-                            <td>${formattedDate}</td>
-                            <td>
-                                <span class="badge ${data.status}">${data.status}</span>
-                            </td>
-                            <td>
-                                ${data.status === 'pending' ? `
-                                    <button class="btn btn-success btn-sm" onclick="openDepositModal('${doc.id}', '${userId}', '${userName}', ${userBalance}, ${amount})">✓ Approve</button>
-                                    <button class="btn btn-danger btn-sm" onclick="rejectDeposit('${doc.id}')">✗ Reject</button>
-                                ` : '-'}
-                            </td>
-                        </tr>
-                    `;
-                }
-
-                tbody.innerHTML = html;
-                document.getElementById('depositCount').textContent = `${pendingCount} pending`;
-            } catch (error) {
-                console.error('Error loading deposits:', error);
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ff6b6b;">Error: ${error.message}</td></tr>`;
-            }
-        }
-
-        // Open Deposit Modal - UPDATED: Shows user requested amount
-        window.openDepositModal = (depositId, userId, userName, currentBalance, requestedAmount) => {
-            currentDepositId = depositId;
-            currentDepositUserId = userId;
-            currentDepositAmount = requestedAmount;
-            
-            depositUserName.textContent = `User: ${userName}`;
-            depositRequestedAmount.value = requestedAmount;
-            depositCurrentBalance.value = currentBalance;
-            depositAmountInput.value = requestedAmount; // Auto-fill with user's requested amount
-            depositNewBalance.value = currentBalance + requestedAmount; // Auto-calculate new balance
-            
-            depositModal.classList.add('active');
-        };
-
-        // Confirm Deposit - UPDATED: Uses amount from user
-        confirmDepositBtn.addEventListener('click', async () => {
-            if (!currentDepositId || !currentDepositUserId) return;
-
-            const depositAmount = currentDepositAmount; // Use the amount from user
-            const newBalance = parseFloat(depositNewBalance.value);
-
-            try {
-                // Update user balance
-                await db.collection('users').doc(currentDepositUserId).update({
-                    balance: newBalance
-                });
-
-                // Update deposit status
-                await db.collection('deposits').doc(currentDepositId).update({
-                    status: 'approved',
-                    approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    approvedAmount: depositAmount
-                });
-
-                showToast(`Deposit approved! ₹${depositAmount} added. New balance: ₹${newBalance}`);
-                depositModal.classList.remove('active');
-                loadDeposits();
-                loadUsers();
-            } catch (error) {
-                console.error('Error approving deposit:', error);
-                showToast('Error: ' + error.message, true);
-            }
-        });
-
-        // Reject Deposit
-        window.rejectDeposit = async (depositId) => {
-            try {
-                await db.collection('deposits').doc(depositId).update({
-                    status: 'rejected',
-                    rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                showToast('Deposit rejected');
-                loadDeposits();
-            } catch (error) {
-                console.error('Error rejecting deposit:', error);
-                showToast('Error: ' + error.message, true);
-            }
-        };
-
-        // Reject Deposit from Modal
-        rejectDepositBtn.addEventListener('click', async () => {
-            if (!currentDepositId) return;
-            
-            try {
-                await db.collection('deposits').doc(currentDepositId).update({
-                    status: 'rejected',
-                    rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                showToast('Deposit rejected');
-                depositModal.classList.remove('active');
-                loadDeposits();
-            } catch (error) {
-                console.error('Error rejecting deposit:', error);
-                showToast('Error: ' + error.message, true);
-            }
-        });
-
-        // Load Withdrawals
-        async function loadWithdrawals() {
-            const tbody = document.getElementById('withdrawalsBody');
-            
-            try {
-                const snapshot = await db.collection('withdrawals')
-                    .orderBy('createdAt', 'desc')
-                    .get();
-
-                if (snapshot.empty) {
-                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px;">No withdrawal requests found</td></tr>';
-                    document.getElementById('withdrawalCount').textContent = '0 pending';
-                    return;
-                }
-
-                let html = '';
-                let pendingCount = 0;
-
-                for (const doc of snapshot.docs) {
-                    const data = doc.data();
-                    const userId = data.userId;
-                    
-                    let userEmail = 'Unknown';
-                    let userName = 'Unknown';
-                    let userBalance = 0;
-                    
-                    try {
-                        const userDoc = await db.collection('users').doc(userId).get();
-                        if (userDoc.exists) {
-                            userEmail = userDoc.data().email || 'No email';
-                            userName = userDoc.data().name || 'No name';
-                            userBalance = userDoc.data().balance || 0;
-                        }
-                    } catch (err) {
-                        console.error('Error fetching user:', err);
-                    }
-
-                    if (data.status === 'pending') pendingCount++;
-
-                    const date = data.createdAt?.toDate?.() || new Date();
-                    const formattedDate = date.toLocaleString();
-
-                    html += `
-                        <tr>
-                            <td>${userName}</td>
-                            <td>${userEmail}</td>
-                            <td>${data.upi || 'N/A'}</td>
-                            <td><strong style="color: #ff6b6b;">₹${data.amount?.toFixed(2) || '0'}</strong></td>
-                            <td>₹${userBalance.toFixed(2)}</td>
-                            <td>${formattedDate}</td>
-                            <td>
-                                <span class="badge ${data.status}">${data.status}</span>
-                            </td>
-                            <td>
-                                ${data.status === 'pending' ? `
-                                    <button class="btn btn-success btn-sm" onclick="openWithdrawalModal('${doc.id}', '${userId}', '${userName}', ${userBalance}, ${data.amount})">✓ Approve</button>
-                                    <button class="btn btn-danger btn-sm" onclick="rejectWithdrawal('${doc.id}', '${userId}', ${data.amount})">✗ Reject</button>
-                                ` : '-'}
-                            </td>
-                        </tr>
-                    `;
-                }
-
-                tbody.innerHTML = html;
-                document.getElementById('withdrawalCount').textContent = `${pendingCount} pending`;
-            } catch (error) {
-                console.error('Error loading withdrawals:', error);
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ff6b6b;">Error: ${error.message}</td></tr>`;
-            }
-        }
-
-        // Open Withdrawal Modal
-        window.openWithdrawalModal = (withdrawalId, userId, userName, currentBalance, withdrawalAmount) => {
-            currentWithdrawalId = withdrawalId;
-            currentWithdrawalUserId = userId;
-            currentWithdrawalAmount = withdrawalAmount;
-            
-            withdrawalUserName.textContent = `User: ${userName}`;
-            withdrawalCurrentBalance.value = currentBalance;
-            withdrawalAmountDisplay.value = withdrawalAmount;
-            
-            withdrawalModal.classList.add('active');
-        };
-
-        // Confirm Withdrawal (Approve) - NO BALANCE CHANGE
-        confirmWithdrawalBtn.addEventListener('click', async () => {
-            if (!currentWithdrawalId || !currentWithdrawalUserId) return;
-
-            try {
-                // Update withdrawal status ONLY - NO balance change
-                await db.collection('withdrawals').doc(currentWithdrawalId).update({
-                    status: 'approved',
-                    approvedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                showToast(`Withdrawal approved successfully! Amount already deducted.`);
-                withdrawalModal.classList.remove('active');
-                loadWithdrawals();
-                loadUsers();
-            } catch (error) {
-                console.error('Error approving withdrawal:', error);
-                showToast('Error: ' + error.message, true);
-            }
-        });
-
-        // Reject Withdrawal (with Auto Refund) - EXACT AMOUNT BACK
-        window.rejectWithdrawal = async (withdrawalId, userId, amount) => {
-            try {
-                // Get user document to refund balance
-                const userRef = db.collection('users').doc(userId);
-                const userDoc = await userRef.get();
-                
-                if (userDoc.exists) {
-                    const currentBalance = userDoc.data().balance || 0;
-                    
-                    // Refund the EXACT amount back to user
-                    await userRef.update({
-                        balance: currentBalance + amount
-                    });
-                }
-
-                // Update withdrawal status
-                await db.collection('withdrawals').doc(withdrawalId).update({
-                    status: 'rejected',
-                    rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                showToast(`Withdrawal rejected - ₹${amount} refunded to user`);
-                loadWithdrawals();
-                loadUsers();
-            } catch (error) {
-                console.error('Error rejecting withdrawal:', error);
-                showToast('Error: ' + error.message, true);
-            }
-        };
-
-        // Reject Withdrawal from Modal
-        rejectWithdrawalBtn.addEventListener('click', async () => {
-            if (!currentWithdrawalId || !currentWithdrawalUserId) return;
-            
-            try {
-                // Get user document to refund balance
-                const userRef = db.collection('users').doc(currentWithdrawalUserId);
-                const userDoc = await userRef.get();
-                
-                if (userDoc.exists) {
-                    const currentBalance = userDoc.data().balance || 0;
-                    
-                    // Refund the EXACT amount back to user
-                    await userRef.update({
-                        balance: currentBalance + currentWithdrawalAmount
-                    });
-                }
-
-                // Update withdrawal status
-                await db.collection('withdrawals').doc(currentWithdrawalId).update({
-                    status: 'rejected',
-                    rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                showToast(`Withdrawal rejected - ₹${currentWithdrawalAmount} refunded to user`);
-                withdrawalModal.classList.remove('active');
-                loadWithdrawals();
-                loadUsers();
-            } catch (error) {
-                console.error('Error rejecting withdrawal:', error);
-                showToast('Error: ' + error.message, true);
-            }
-        });
-
-        // Load Users
-        async function loadUsers() {
-            const tbody = document.getElementById('usersBody');
-            
-            try {
-                const snapshot = await db.collection('users')
-                    .orderBy('createdAt', 'desc')
-                    .get();
-
-                if (snapshot.empty) {
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No users found</td></tr>';
-                    document.getElementById('userCount').textContent = '0 users';
-                    return;
-                }
-
-                let html = '';
-                let userCount = 0;
-
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    userCount++;
-
-                    const joinedDate = data.createdAt?.toDate?.() || new Date();
-                    const formattedJoined = joinedDate.toLocaleString();
-
-                    // Show actual password (if stored)
-                    const password = data.password || 'No password stored';
-
-                    html += `
-                        <tr>
-                            <td>${data.name || 'No name'}</td>
-                            <td>${data.email || 'No email'}</td>
-                            <td style="font-family: monospace; background: #f1f5f9; padding: 4px 8px; border-radius: 4px;">${password}</td>
-                            <td>
-                                <span class="balance-display">₹${data.balance?.toFixed(2) || '0.00'}</span>
-                                <button class="edit-balance-btn" onclick="openBalanceModal('${doc.id}', '${data.name || 'Unknown'}', ${data.balance || 0})">✎</button>
-                            </td>
-                            <td>${formattedJoined}</td>
-                            <td>${data.lastLogin?.toDate?.()?.toLocaleString() || 'Never'}</td>
-                            <td>
-                                <button class="btn btn-primary btn-sm" onclick="viewUserDetails('${doc.id}')">View</button>
-                            </td>
-                        </tr>
-                    `;
-                });
-
-                tbody.innerHTML = html;
-                document.getElementById('userCount').textContent = `${userCount} users`;
-            } catch (error) {
-                console.error('Error loading users:', error);
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ff6b6b;">Error: ${error.message}</td></tr>`;
-            }
-        }
-
-        // Balance Modal Functions
-        window.openBalanceModal = (userId, userName, currentBalance) => {
-            currentEditingUser = userId;
-            balanceUserName.textContent = `Editing: ${userName}`;
-            currentBalanceDisplay.value = currentBalance;
-            newBalanceInput.value = currentBalance;
-            balanceModal.classList.add('active');
-        };
-
-        closeBalanceModal.addEventListener('click', () => {
-            balanceModal.classList.remove('active');
-        });
-
-        cancelBalanceBtn.addEventListener('click', () => {
-            balanceModal.classList.remove('active');
-        });
-
-        addAmountBtn.addEventListener('click', () => {
-            const current = parseFloat(currentBalanceDisplay.value) || 0;
-            const addAmount = parseFloat(prompt('Enter amount to add:', '100'));
-            if (addAmount && !isNaN(addAmount)) {
-                newBalanceInput.value = current + addAmount;
-            }
-        });
-
-        deductAmountBtn.addEventListener('click', () => {
-            const current = parseFloat(currentBalanceDisplay.value) || 0;
-            const deductAmount = parseFloat(prompt('Enter amount to deduct:', '100'));
-            if (deductAmount && !isNaN(deductAmount)) {
-                newBalanceInput.value = Math.max(0, current - deductAmount);
-            }
-        });
-
-        updateBalanceBtn.addEventListener('click', async () => {
-            if (!currentEditingUser) return;
-
-            const newBalance = parseFloat(newBalanceInput.value);
-            if (isNaN(newBalance) || newBalance < 0) {
-                showToast('Please enter a valid balance', true);
-                return;
-            }
-
-            try {
-                await db.collection('users').doc(currentEditingUser).update({
-                    balance: newBalance
-                });
-
-                showToast('Balance updated successfully');
-                balanceModal.classList.remove('active');
-                loadUsers();
-            } catch (error) {
-                console.error('Error updating balance:', error);
-                showToast('Error: ' + error.message, true);
-            }
-        });
-
-        window.viewUserDetails = (userId) => {
-            showToast(`User ID: ${userId}`);
-        };
-
-        // Close modals when clicking outside or on close buttons
-        window.addEventListener('click', (e) => {
-            if (e.target === balanceModal) {
-                balanceModal.classList.remove('active');
-            }
-            if (e.target === depositModal) {
-                depositModal.classList.remove('active');
-            }
-            if (e.target === withdrawalModal) {
-                withdrawalModal.classList.remove('active');
-            }
-        });
-
-        closeDepositModal.addEventListener('click', () => {
-            depositModal.classList.remove('active');
-        });
-
-        cancelDepositBtn.addEventListener('click', () => {
-            depositModal.classList.remove('active');
-        });
-
-        closeWithdrawalModal.addEventListener('click', () => {
-            withdrawalModal.classList.remove('active');
-        });
-
-        cancelWithdrawalBtn.addEventListener('click', () => {
-            withdrawalModal.classList.remove('active');
-        });
-    </script>
+    <!-- COPY BUTTON -->
+
+    <button class="copy-btn" onclick="copyKey()">
+        COPY KEY
+    </button>
+
+    <div class="status" id="status"></div>
+
+</div>
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getFirestore,
+    doc,
+    onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// FIREBASE CONFIG
+
+const firebaseConfig = {
+
+    apiKey: "AIzaSyDF0aKtdUnBUjyE1SyBUV9ZZutogikl9Co",
+
+    authDomain: "admin-key-947aa.firebaseapp.com",
+
+    projectId: "admin-key-947aa",
+
+    storageBucket: "admin-key-947aa.firebasestorage.app",
+
+    messagingSenderId: "769520589191",
+
+    appId: "1:769520589191:web:09349f9d916c58a897db22"
+
+};
+
+// INIT
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+// LIVE KEY UPDATE
+
+let currentKey = "";
+
+const docRef = doc(db,"settings","config");
+
+onSnapshot(docRef,(docSnap)=>{
+
+    if(docSnap.exists()){
+
+        const data = docSnap.data();
+
+        currentKey = data.password || "NO KEY";
+
+        document.getElementById("showKey").innerHTML =
+        currentKey;
+
+    }
+
+});
+
+// COPY FUNCTION
+
+window.copyKey = function(){
+
+    navigator.clipboard.writeText(currentKey);
+
+    document.getElementById("status").innerHTML =
+    "Key Copied Successfully!";
+
+}
+
+</script>
+
 </body>
 </html>
